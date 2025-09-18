@@ -54,7 +54,7 @@ const initialResources = [
 
 // Admin credentials - change these for security
 const ADMIN_USERNAME = 'admin';
-const ADMIN_PASSWORD = 'admin';
+const ADMIN_PASSWORD = 'admin2';
 
 function CueponiApp() {
     const [resources, setResources] = useState(() => {
