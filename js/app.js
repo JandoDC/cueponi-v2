@@ -1,6 +1,6 @@
 const { useState, useEffect } = React;
 
-// Initial sample data - this will be replaced by resources.json
+// Your 4 resources - this is the data that will show
 const initialResources = [
     { 
         id: 1, 
@@ -33,34 +33,16 @@ const initialResources = [
         url: 'https://colorca.org', 
         thumbnail: 'assets/thumbnails/colorca.jpg',
         preview: '🌈' 
-    },
-    { 
-        id: 5, 
-        name: 'Figma', 
-        category: 'tools', 
-        url: 'https://figma.com', 
-        thumbnail: 'assets/thumbnails/figma.jpg',
-        preview: '🎯' 
-    },
-    { 
-        id: 6, 
-        name: 'Dribbble', 
-        category: 'inspiration', 
-        url: 'https://dribbble.com', 
-        thumbnail: 'assets/thumbnails/dribbble.jpg',
-        preview: '🏀' 
-    },
+    }
 ];
 
-// Admin credentials - change these for security
+// Admin login credentials
 const ADMIN_USERNAME = 'admin';
 const ADMIN_PASSWORD = 'admin';
 
 function CueponiApp() {
-    const [resources, setResources] = useState(() => {
-        const saved = localStorage.getItem('cueponi-resources');
-        return saved ? JSON.parse(saved) : initialResources;
-    });
+    // Use only your 4 resources, ignore localStorage
+    const [resources, setResources] = useState(initialResources);
     const [currentView, setCurrentView] = useState('home');
     const [selectedCategory, setSelectedCategory] = useState('all');
     const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -75,87 +57,59 @@ function CueponiApp() {
         thumbnail: '',
         preview: '🔗'
     });
+    const [selectedFileName, setSelectedFileName] = useState('');
 
-    // Handle browser navigation
-    useEffect(() => {
-        const handlePopState = () => {
-            const path = window.location.hash.replace('#', '') || 'home';
-            setCurrentView(path);
-        };
-
-        window.addEventListener('popstate', handlePopState);
-        
-        // Set initial view based on URL hash
-        const initialPath = window.location.hash.replace('#', '') || 'home';
-        setCurrentView(initialPath);
-
-        return () => window.removeEventListener('popstate', handlePopState);
-    }, []);
-
-    // Update URL when view changes
-    const navigateTo = (view) => {
-        setCurrentView(view);
-        window.history.pushState(null, '', `#${view}`);
-    };
-
-    // Save to localStorage whenever resources change
+    // Save to localStorage when resources change (optional)
     useEffect(() => {
         localStorage.setItem('cueponi-resources', JSON.stringify(resources));
     }, [resources]);
 
-    // Load resources from JSON file (optional)
-    useEffect(() => {
-        fetch('data/resources.json')
-            .then(response => response.json())
-            .then(data => {
-                if (data && data.resources) {
-                    setResources(data.resources);
-                }
-            })
-            .catch(error => {
-                console.log('Using default resources');
-            });
-    }, []);
-
+    // Login function
     const handleLogin = (e) => {
         e.preventDefault();
         if (loginForm.username === ADMIN_USERNAME && loginForm.password === ADMIN_PASSWORD) {
             setIsAuthenticated(true);
-            navigateTo('admin');
+            setCurrentView('admin');
         } else {
             alert('Invalid credentials');
         }
     };
 
+    // Logout function
     const handleLogout = () => {
         setIsAuthenticated(false);
-        navigateTo('home');
+        setCurrentView('home');
         setLoginForm({ username: '', password: '' });
     };
 
+    // Add new resource
     const handleAddResource = () => {
         if (newResource.name && newResource.url) {
             const resource = {
                 ...newResource,
                 id: Date.now(),
-                thumbnail: newResource.thumbnail || `assets/thumbnails/default.jpg`
+                thumbnail: newResource.thumbnail || generateDefaultThumbnail(newResource.category)
             };
             setResources([...resources, resource]);
             setNewResource({ name: '', category: 'tools', url: '', thumbnail: '', preview: '🔗' });
+            setSelectedFileName('');
         }
     };
 
+    // Delete resource
     const handleDeleteResource = (id) => {
         if (confirm('Are you sure you want to delete this resource?')) {
             setResources(resources.filter(r => r.id !== id));
         }
     };
 
+    // Start editing resource
     const handleEditResource = (resource) => {
         setEditingId(resource.id);
         setEditForm(resource);
     };
 
+    // Save edited resource
     const handleUpdateResource = () => {
         setResources(resources.map(r => 
             r.id === editingId ? editForm : r
@@ -164,31 +118,48 @@ function CueponiApp() {
         setEditForm({});
     };
 
+    // Handle file upload
     const handleFileUpload = (e) => {
         const file = e.target.files[0];
         if (file) {
-            // In a real app, you'd upload this to a server
-            // For now, we'll use a placeholder
-            const fileName = file.name;
-            setNewResource({
-                ...newResource,
-                thumbnail: `assets/thumbnails/${fileName}`
-            });
+            setSelectedFileName(file.name);
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                setNewResource({
+                    ...newResource,
+                    thumbnail: event.target.result
+                });
+            };
+            reader.readAsDataURL(file);
         }
     };
 
+    // Generate default thumbnail
+    const generateDefaultThumbnail = (category) => {
+        const colors = {
+            tools: '%23FF6B6B',
+            inspiration: '%234ECDC4',
+            assets: '%23FFE66D',
+            colors: '%23FF8B94'
+        };
+        return `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="${colors[category] || '%23333'}" stroke="white" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg>`;
+    };
+
+    // Filter resources
     const filteredResources = resources.filter(resource => {
         const matchesCategory = selectedCategory === 'all' || resource.category === selectedCategory;
         const matchesSearch = resource.name.toLowerCase().includes(searchQuery.toLowerCase());
         return matchesCategory && matchesSearch;
     });
 
-    // Login View
+    // LOGIN VIEW
     if (currentView === 'login') {
         return (
             <div className="login-container">
                 <div className="login-box">
                     <img src="assets/logos/cueponi-v.svg" alt="Cueponi" className="login-logo" />
+                    <h1 className="login-title">Welcome Back</h1>
+                    <p className="login-subtitle">Admin Panel</p>
                     
                     <form onSubmit={handleLogin}>
                         <div className="form-group">
@@ -220,7 +191,7 @@ function CueponiApp() {
         );
     }
 
-    // Admin Dashboard
+    // ADMIN DASHBOARD VIEW
     if (currentView === 'admin' && isAuthenticated) {
         return (
             <>
@@ -271,12 +242,21 @@ function CueponiApp() {
                             value={newResource.url}
                             onChange={(e) => setNewResource({...newResource, url: e.target.value})}
                         />
-                        <input
-                            type="file"
-                            className="add-file-input"
-                            accept="image/*"
-                            onChange={handleFileUpload}
-                        />
+                        <div className="file-input-wrapper">
+                            <input
+                                type="file"
+                                className="add-file-input"
+                                accept="image/*"
+                                onChange={handleFileUpload}
+                                id="thumbnail-upload"
+                            />
+                            <label 
+                                htmlFor="thumbnail-upload" 
+                                className={`file-input-label ${selectedFileName ? 'file-selected' : ''}`}
+                            >
+                                {selectedFileName ? '✓ Selected' : 'Upload'}
+                            </label>
+                        </div>
                         <button onClick={handleAddResource} className="add-btn">Add</button>
                     </div>
 
@@ -376,7 +356,7 @@ function CueponiApp() {
         );
     }
 
-    // Home View (Public)
+    // HOME VIEW (Main page)
     return (
         <>
             <div className="header">
@@ -401,7 +381,7 @@ function CueponiApp() {
                             {isAuthenticated ? (
                                 <>
                                     <span className="user-info">Welcome, Jando</span>
-                                    <button onClick={() => navigateTo('admin')} className="add-resource-btn">
+                                    <button onClick={() => setCurrentView('admin')} className="add-resource-btn">
                                         Add resources
                                     </button>
                                     <button onClick={handleLogout} className="logout-btn">
@@ -409,7 +389,7 @@ function CueponiApp() {
                                     </button>
                                 </>
                             ) : (
-                                <button onClick={() => navigateTo('login')} className="login-btn">
+                                <button onClick={() => setCurrentView('login')} className="login-btn">
                                     Login
                                 </button>
                             )}
