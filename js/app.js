@@ -76,6 +76,28 @@ function CueponiApp() {
         preview: '🔗'
     });
 
+    // Handle browser navigation
+    useEffect(() => {
+        const handlePopState = () => {
+            const path = window.location.hash.replace('#', '') || 'home';
+            setCurrentView(path);
+        };
+
+        window.addEventListener('popstate', handlePopState);
+        
+        // Set initial view based on URL hash
+        const initialPath = window.location.hash.replace('#', '') || 'home';
+        setCurrentView(initialPath);
+
+        return () => window.removeEventListener('popstate', handlePopState);
+    }, []);
+
+    // Update URL when view changes
+    const navigateTo = (view) => {
+        setCurrentView(view);
+        window.history.pushState(null, '', `#${view}`);
+    };
+
     // Save to localStorage whenever resources change
     useEffect(() => {
         localStorage.setItem('cueponi-resources', JSON.stringify(resources));
@@ -99,7 +121,7 @@ function CueponiApp() {
         e.preventDefault();
         if (loginForm.username === ADMIN_USERNAME && loginForm.password === ADMIN_PASSWORD) {
             setIsAuthenticated(true);
-            setCurrentView('admin');
+            navigateTo('admin');
         } else {
             alert('Invalid credentials');
         }
@@ -107,7 +129,7 @@ function CueponiApp() {
 
     const handleLogout = () => {
         setIsAuthenticated(false);
-        setCurrentView('home');
+        navigateTo('home');
         setLoginForm({ username: '', password: '' });
     };
 
@@ -167,8 +189,6 @@ function CueponiApp() {
             <div className="login-container">
                 <div className="login-box">
                     <img src="assets/logos/cueponi-v.svg" alt="Cueponi" className="login-logo" />
-                    <h1 className="login-title">Welcome Back</h1>
-                    <p className="login-subtitle">Admin Panel</p>
                     
                     <form onSubmit={handleLogin}>
                         <div className="form-group">
@@ -381,7 +401,7 @@ function CueponiApp() {
                             {isAuthenticated ? (
                                 <>
                                     <span className="user-info">Welcome, Jando</span>
-                                    <button onClick={() => setCurrentView('admin')} className="add-resource-btn">
+                                    <button onClick={() => navigateTo('admin')} className="add-resource-btn">
                                         Add resources
                                     </button>
                                     <button onClick={handleLogout} className="logout-btn">
@@ -389,7 +409,7 @@ function CueponiApp() {
                                     </button>
                                 </>
                             ) : (
-                                <button onClick={() => setCurrentView('login')} className="login-btn">
+                                <button onClick={() => navigateTo('login')} className="login-btn">
                                     Login
                                 </button>
                             )}

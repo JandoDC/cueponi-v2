@@ -5,7 +5,7 @@
       "name": "Savee",
       "category": "inspiration",
       "url": "https://savee.it",
-      "thumbnail": "assets/thumbnails/savee.jpg",
+      "thumbnail": "assets/thumbnails/savee.avif",
       "preview": "📌"
     },
     {
@@ -29,96 +29,8 @@
       "name": "Colorca",
       "category": "colors",
       "url": "https://colorca.org",
-      "thumbnail": "assets/thumbnails/colorca.jpg",
+      "thumbnail": "assets/thumbnails/colorca.png",
       "preview": "🌈"
     },
-    {
-      "id": 5,
-      "name": "Figma",
-      "category": "tools",
-      "url": "https://figma.com",
-      "thumbnail": "assets/thumbnails/figma.jpg",
-      "preview": "🎯"
-    },
-    {
-      "id": 6,
-      "name": "Dribbble",
-      "category": "inspiration",
-      "url": "https://dribbble.com",
-      "thumbnail": "assets/thumbnails/dribbble.jpg",
-      "preview": "🏀"
-    },
-    {
-      "id": 7,
-      "name": "Sketch",
-      "category": "tools",
-      "url": "https://sketch.com",
-      "thumbnail": "assets/thumbnails/sketch.jpg",
-      "preview": "✏️"
-    },
-    {
-      "id": 8,
-      "name": "Adobe Color",
-      "category": "colors",
-      "url": "https://color.adobe.com",
-      "thumbnail": "assets/thumbnails/adobe-color.jpg",
-      "preview": "🎨"
-    },
-    {
-      "id": 9,
-      "name": "Unsplash",
-      "category": "assets",
-      "url": "https://unsplash.com",
-      "thumbnail": "assets/thumbnails/unsplash.jpg",
-      "preview": "📸"
-    },
-    {
-      "id": 10,
-      "name": "Behance",
-      "category": "inspiration",
-      "url": "https://behance.net",
-      "thumbnail": "assets/thumbnails/behance.jpg",
-      "preview": "🎯"
-    },
-    {
-      "id": 11,
-      "name": "Pexels",
-      "category": "assets",
-      "url": "https://pexels.com",
-      "thumbnail": "assets/thumbnails/pexels.jpg",
-      "preview": "📷"
-    },
-    {
-      "id": 12,
-      "name": "Coolors",
-      "category": "colors",
-      "url": "https://coolors.co",
-      "thumbnail": "assets/thumbnails/coolors.jpg",
-      "preview": "🎨"
-    },
-    {
-      "id": 13,
-      "name": "Awwwards",
-      "category": "inspiration",
-      "url": "https://awwwards.com",
-      "thumbnail": "assets/thumbnails/awwwards.jpg",
-      "preview": "🏆"
-    },
-    {
-      "id": 14,
-      "name": "Framer",
-      "category": "tools",
-      "url": "https://framer.com",
-      "thumbnail": "assets/thumbnails/framer.jpg",
-      "preview": "⚡"
-    },
-    {
-      "id": 15,
-      "name": "Webflow",
-      "category": "tools",
-      "url": "https://webflow.com",
-      "thumbnail": "assets/thumbnails/webflow.jpg",
-      "preview": "🌊"
-    }
   ]
 }
